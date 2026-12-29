@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KICKORDER LAB — FIFA World Cup Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060a12;
+  --panel: #0e1624;
+  --panel2: #131f33;
+  --line: #223148;
+  --lime: #bef264;
+  --lime-deep: #84cc16;
+  --amber: #facc15;
+  --gold: #f5c542;
+  --violet: #7c3aed;
+  --blue: #2563eb;
+  --cream: #f1f5f0;
+  --sage: #8ba0b8;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--cream);
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  position: relative;
+  min-height: 100vh;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 80% 0%, rgba(124,58,237,0.28), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 15% 10%, rgba(37,99,235,0.22), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 50% 100%, rgba(132,204,22,0.14), transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+.grid-overlay {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+}
+#bgCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.hero, .section, footer { position: relative; z-index: 2; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+.scroll-progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 9999;
+  background: rgba(255,255,255,0.05); pointer-events: none;
+}
+.scroll-progress-bar {
+  height: 100%; width: 100%; transform-origin: 0% 50%; transform: scaleX(0);
+  background: linear-gradient(90deg, var(--lime), var(--gold), var(--violet));
+  box-shadow: 0 0 12px rgba(190,242,100,0.5);
+}
+
+/* ====== HERO FIFA WORLD CUP ====== */
+.hero { padding: 0 0 46px; border-bottom: 1px solid var(--line); overflow: hidden; position: relative; }
+
+.hero-stage {
+  position: relative; padding: 46px 5vw 32px;
+  background:
+    radial-gradient(ellipse 80% 60% at 65% 15%, rgba(139,92,246,0.52), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 25% 35%, rgba(59,130,246,0.35), transparent 65%),
+    linear-gradient(180deg, #15122e 0%, #101a33 48%, #0f2a16 100%);
+  overflow: hidden;
+}
+.stadium-bg {
+  position: absolute; inset: 0;
+  background-image: url('https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1600&q=80');
+  background-size: cover; background-position: center 35%;
+  opacity: 0.18; mix-blend-mode: screen; pointer-events: none;
+}
+.stadium-lights {
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 2px, transparent 2px 80px);
+  pointer-events: none;
+}
+.pitch-floor {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 120px;
+  background: linear-gradient(180deg, transparent 0%, rgba(22,163,74,0.16) 45%, rgba(21,128,61,0.55) 100%);
+  pointer-events: none;
+  opacity: 0.7;
+}
+.hero-grid {
+  position: relative; display: grid; grid-template-columns: 1.05fr 1.15fr;
+  gap: 28px; align-items: center;
+}
+.wc-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 100px;
+  border: 1px solid rgba(245,197,66,0.55); background: rgba(245,197,66,0.12);
+  color: var(--gold); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 16px;
+}
+h1 {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: clamp(2.3rem, 5.4vw, 4.4rem);
+  line-height: 0.92; letter-spacing: -0.03em;
+  text-transform: uppercase; font-weight: 900; color: #fff;
+}
+h1 em { font-style: normal; color: var(--lime); text-shadow: 0 0 28px rgba(190,242,100,0.55); }
+.hero-sub { margin-top: 16px; max-width: 54ch; color: #d0ddf0; font-size: 0.95rem; line-height: 1.7; }
+
+/* SHOWCASE FIFA WORLD CUP */
+.showcase {
+  position: relative; min-height: 440px; border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background:
+    radial-gradient(circle at 75% 18%, rgba(250,204,21,0.3), transparent 40%),
+    radial-gradient(circle at 30% 30%, rgba(139,92,246,0.55), transparent 60%),
+    linear-gradient(180deg, rgba(35,24,75,0.92), rgba(10,22,16,0.96));
+  box-shadow: 0 30px 70px -30px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.14);
+  overflow: hidden; padding: 18px;
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.showcase-cover-photo {
+  position: absolute; inset: 0;
+  background-image: url('https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=1000&q=80');
+  background-size: cover; background-position: center 20%;
+  opacity: 0.28; mix-blend-mode: luminosity; pointer-events: none;
+}
+.showcase-bg-ball {
+  position: absolute; left: -18px; bottom: 12px;
+  width: 140px; height: 140px; opacity: 0.92;
+  filter: drop-shadow(0 16px 24px rgba(0,0,0,0.55));
+  animation: spinSlow 22s linear infinite; pointer-events: none;
+}
+@keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.showcase-trophy-wrap {
+  position: absolute; right: 14px; top: 10px; width: 230px;
+  display: flex; flex-direction: column; align-items: center;
+  pointer-events: none;
+  filter: drop-shadow(0 22px 36px rgba(0,0,0,0.75));
+  animation: floatTrophy 5s ease-in-out infinite;
+}
+@keyframes floatTrophy {
+  0%,100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-12px) rotate(1.5deg); }
+}
+
+.player-fc-grid {
+  position: relative; z-index: 2;
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 12px; max-width: 72%; margin-bottom: 4px;
+}
+.fc-player {
+  border-radius: 14px; padding: 12px;
+  border: 1px solid rgba(255,255,255,0.22);
+  background: linear-gradient(150deg, rgba(255,255,255,0.2), rgba(17,24,39,0.88) 62%);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 14px 30px -14px rgba(0,0,0,0.8);
+  transition: transform 0.25s, border-color 0.25s;
+}
+.fc-player:hover { transform: translateY(-4px); border-color: var(--gold); }
+.fc-player.red { background: linear-gradient(150deg, rgba(239,68,68,0.52), rgba(17,24,39,0.9) 65%); }
+.fc-player.gold { background: linear-gradient(150deg, rgba(245,158,11,0.48), rgba(17,24,39,0.9) 65%); }
+.fc-player.green { background: linear-gradient(150deg, rgba(34,197,94,0.48), rgba(17,24,39,0.9) 65%); }
+.fc-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.fc-ovr { font-family: 'Archivo Black', sans-serif; font-size: 1.35rem; line-height: 1; color: #fff; }
+.fc-pos { font-size: 9px; letter-spacing: 0.08em; color: #dbeafe; font-weight: 700; }
+.fc-num { font-family: 'Archivo Black', sans-serif; font-size: 1.5rem; color: rgba(255,255,255,0.92); }
+.fc-name { margin-top: 8px; font-weight: 800; font-size: 12.5px; color: #fff; }
+.fc-nation { font-size: 10px; color: #cbd5e1; margin-top: 2px; }
+
+/* SECTION */
+.section { padding: 46px 5vw; border-bottom: 1px solid var(--line); }
+.section-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 20px; }
+.section-head .num { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--lime); }
+.section-head h2 { font-family: 'Archivo Black', sans-serif; font-size: clamp(1.35rem, 2.6vw, 2rem); text-transform: uppercase; line-height: 1.1; }
+.desc { color: var(--sage); max-width: 70ch; margin-bottom: 22px; font-size: 0.92rem; line-height: 1.7; }
+
+.bench-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.panel {
+  background: linear-gradient(140deg, var(--panel), var(--panel2));
+  border: 1px solid var(--line); border-radius: 14px; padding: 22px;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.06) inset, 0 20px 40px -20px rgba(0,0,0,0.6);
+}
+.panel-label { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--sage); margin-bottom: 10px; }
+
+.mode-row { display: flex; border: 1px solid var(--line); border-radius: 10px; background: #07101c; padding: 3px; gap: 3px; }
+.mode-btn {
+  flex: 1; padding: 10px 8px; background: transparent; border: none;
+  color: var(--sage); font-family: inherit; font-size: 12px;
+  letter-spacing: 0.05em; text-transform: uppercase; font-weight: 700;
+  cursor: pointer; border-radius: 7px; transition: all 0.2s;
+}
+.mode-btn.active { background: linear-gradient(135deg, var(--lime), var(--lime-deep)); color: #08120b; }
+.hint { margin-top: 12px; font-size: 12px; color: var(--sage); line-height: 1.75; }
+
+.size-show { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.size-big { font-family: 'Archivo Black', sans-serif; font-size: 2.7rem; line-height: 1; color: var(--lime); text-shadow: 0 0 22px rgba(190,242,100,0.3); }
+.size-unit { font-size: 12px; color: var(--sage); text-transform: uppercase; }
+
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; background: var(--line); border-radius: 4px; outline: none; margin: 8px 0; }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--lime), var(--lime-deep));
+  border: 3px solid var(--bg); cursor: pointer;
+  box-shadow: 0 0 0 1px var(--lime), 0 0 16px rgba(190,242,100,0.6);
+}
+.range-marks { display: flex; justify-content: space-between; font-size: 10px; color: var(--sage); margin-top: 4px; }
+.preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.preset { padding: 6px 10px; background: transparent; border: 1px solid var(--line); border-radius: 6px; color: var(--sage); font-family: 'JetBrains Mono', monospace; font-size: 11px; cursor: pointer; }
+.preset:hover { border-color: var(--lime); color: var(--lime); }
+
+.action-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.btn-primary, .btn-secondary {
+  flex: 1; min-width: 140px; padding: 13px 16px; border: none; border-radius: 10px;
+  font-family: 'Archivo Black', sans-serif; font-size: 12px;
+  letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: 0.2s;
+}
+.btn-primary { background: linear-gradient(135deg, var(--lime), var(--lime-deep)); color: #08120b; box-shadow: 0 8px 24px -8px rgba(190,242,100,0.6); }
+.btn-primary:hover { transform: translateY(-2px); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-secondary { background: transparent; color: var(--amber); border: 1px solid rgba(250,204,21,0.45); }
+.btn-secondary:hover { background: rgba(250,204,21,0.09); border-color: var(--amber); }
+.btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-small { padding: 8px 14px; background: transparent; border: 1px solid var(--line); border-radius: 8px; color: var(--sage); font-family: inherit; font-size: 11px; cursor: pointer; }
+.btn-small:hover { border-color: var(--lime); color: var(--lime); }
+
+/* SUMMARY CARD */
+.summary-card {
+  border: 1px solid var(--line); border-radius: 14px;
+  background: linear-gradient(140deg, var(--panel), var(--panel2));
+  padding: 20px; margin-bottom: 20px;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.06) inset, 0 20px 40px -20px rgba(0,0,0,0.6);
+}
+.summary-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.summary-badge {
+  display: inline-block; padding: 3px 10px; border-radius: 100px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  background: rgba(190,242,100,0.12); color: var(--lime); border: 1px solid rgba(190,242,100,0.35);
+  margin-bottom: 6px;
+}
+.summary-head h3 { font-family: 'Archivo Black', sans-serif; font-size: 1.25rem; text-transform: uppercase; }
+.summary-n-pill {
+  padding: 5px 12px; border-radius: 100px; font-size: 11px;
+  border: 1px solid rgba(250,204,21,0.45); background: rgba(250,204,21,0.1);
+  color: var(--amber); font-weight: 600;
+}
+.summary-total {
+  border: 1px solid var(--line); border-radius: 12px;
+  background: rgba(7,16,28,0.75); padding: 16px; margin-bottom: 12px;
+}
+.summary-total .k { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sage); }
+.summary-total .v { font-size: clamp(1.3rem, 3vw, 2rem); color: var(--lime); font-weight: 700; margin-top: 4px; word-break: break-all; line-height: 1.25; }
+.summary-total .sub { font-size: 11px; color: var(--sage); margin-top: 4px; }
+
+.summary-times { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.sum-box { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: rgba(7,16,28,0.65); }
+.sum-box.iter { border-left: 3px solid var(--lime); }
+.sum-box.recur { border-left: 3px solid var(--amber); }
+.sum-box .k { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sage); }
+.sum-box .v { font-size: 1.25rem; font-weight: 700; margin-top: 4px; color: #fff; }
+.sum-box.iter .v { color: var(--lime); }
+.sum-box.recur .v { color: var(--amber); }
+.sum-box .sub { font-size: 11px; color: var(--sage); margin-top: 2px; }
+
+.summary-speed {
+  border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+  background: rgba(7,16,28,0.65);
+}
+.speed-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.speed-top .k { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sage); font-weight: 700; }
+.speed-pill {
+  padding: 4px 10px; border-radius: 100px; font-size: 11px; font-weight: 700;
+  border: 1px solid rgba(245,197,66,0.45); background: rgba(245,197,66,0.12); color: var(--gold);
+}
+.speed-row { display: grid; grid-template-columns: 82px 1fr; align-items: center; gap: 12px; margin-bottom: 8px; }
+.speed-row .lbl { font-size: 10px; color: var(--sage); font-weight: 700; letter-spacing: 0.04em; }
+.bar-track { height: 10px; border-radius: 100px; background: #0a1322; border: 1px solid var(--line); overflow: hidden; }
+.bar-fill { height: 100%; width: 0%; border-radius: 100px; transition: width 0.5s ease; }
+.bar-fill.iter { background: linear-gradient(90deg, var(--lime-deep), var(--lime)); box-shadow: 0 0 10px rgba(190,242,100,0.4); }
+.bar-fill.recur { background: linear-gradient(90deg, #ca8a04, var(--amber)); box-shadow: 0 0 10px rgba(250,204,21,0.4); }
+.speed-note { font-size: 11px; color: var(--sage); margin-top: 6px; }
+
+.table-wrap { border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; background: linear-gradient(140deg, var(--panel), var(--panel2)); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th { text-align: left; padding: 13px 18px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sage); background: #07101c; border-bottom: 1px solid var(--line); white-space: nowrap; }
+tbody td { padding: 12px 18px; border-bottom: 1px solid var(--line); font-family: 'JetBrains Mono', monospace; font-size: 12.5px; white-space: nowrap; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: rgba(190,242,100,0.03); }
+tbody tr.last-row { background: rgba(190,242,100,0.07); box-shadow: inset 3px 0 0 var(--lime); }
+.td-iter { color: var(--lime); }
+.td-recur { color: var(--amber); }
+.tag { display: inline-block; padding: 3px 8px; font-size: 10px; text-transform: uppercase; border: 1px solid var(--line); border-radius: 4px; }
+.tag-ok { color: var(--lime); border-color: rgba(190,242,100,0.4); background: rgba(190,242,100,0.07); }
+.empty-row td { text-align: center; color: var(--sage); padding: 42px 18px; font-family: 'Inter', sans-serif; font-size: 13px; white-space: normal; }
+
+.chart-wrap { border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(140deg, var(--panel), var(--panel2)); padding: 20px 18px 14px; margin-top: 20px; }
+.chart-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+.chart-title { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sage); }
+.chart-legend { display: flex; gap: 16px; font-size: 11px; }
+.leg::before { content: ''; display: inline-block; width: 10px; height: 3px; margin-right: 6px; vertical-align: middle; border-radius: 2px; }
+.leg-iter::before { background: var(--lime); box-shadow: 0 0 8px var(--lime); }
+.leg-recur::before { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+.chart-box { position: relative; height: 320px; width: 100%; }
+canvas#chartCanvas { width: 100%; height: 100%; display: block; }
+.chart-note { margin-top: 8px; font-size: 11px; color: var(--sage); font-family: 'JetBrains Mono', monospace; }
+
+.stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-top: 20px; }
+.stat { background: var(--panel); padding: 18px; }
+.stat .k { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sage); margin-bottom: 6px; }
+.stat .v { font-family: 'Archivo Black', sans-serif; font-size: 1.35rem; color: var(--lime); line-height: 1.1; }
+.stat small { display: block; margin-top: 4px; font-size: 11px; color: var(--sage); }
+
+/* COMPLEXITY GRID */
+.complexity-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+.comp-card {
+  border: 1px solid var(--line); border-radius: 14px;
+  background: linear-gradient(140deg, var(--panel), var(--panel2));
+  padding: 20px;
+}
+.comp-card h3 {
+  font-family: 'Archivo Black', sans-serif; font-size: 1rem;
+  text-transform: uppercase; margin-bottom: 12px; color: #fff;
+}
+.comp-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.comp-list li {
+  font-size: 12.5px; color: var(--sage); line-height: 1.65;
+  padding-left: 14px; border-left: 2px solid var(--line);
+}
+.comp-list li strong { color: var(--cream); }
+.comp-list li .hl { color: var(--lime); font-family: 'JetBrains Mono', monospace; }
+.comp-list li .hl-recur { color: var(--amber); font-family: 'JetBrains Mono', monospace; }
+.comp-note {
+  margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line);
+  font-size: 12px; color: var(--sage); line-height: 1.65;
+}
+
+footer { padding: 28px 5vw; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--sage); }
+
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .player-fc-grid { max-width: 100%; margin-bottom: 4px; }
+  .showcase-trophy-wrap { width: 155px; opacity: 0.88; }
+}
+@media (max-width: 760px) {
+  .bench-grid, .complexity-grid { grid-template-columns: 1fr; }
+  .summary-times { grid-template-columns: 1fr; }
+  .stat-row { grid-template-columns: 1fr; }
+  .chart-box { height: 250px; }
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-progress"><div class="scroll-progress-bar" id="scrollBar"></div></div>
+<canvas id="bgCanvas"></canvas>
+<div class="grid-overlay"></div>
+
+<header class="hero">
+  <div class="hero-stage">
+    <div class="stadium-bg"></div>
+    <div class="stadium-lights"></div>
+    <div class="pitch-floor"></div>
+
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="wc-pill">🏆 FIFA WORLD CUP</div>
+        <h1>KICK<span>ORDER</span><br><em>LAB</em></h1>
+        <p class="hero-sub">
+          Menghitung jumlah kemungkinan susunan urutan penendang dalam adu penalti menggunakan konsep permutasi dan faktorial. Perhitungan dilakukan mulai dari jumlah pemain yang kecil hingga skala lebih besar dengan memanfaatkan FIFA Player Stats Database dari Kaggle.
+        </p>
+      </div>
+
+      <div class="showcase">
+        <div class="showcase-cover-photo"></div>
+
+        <svg class="showcase-bg-ball" viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <radialGradient id="ballG" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="65%" stop-color="#e2e8f0"/>
+              <stop offset="100%" stop-color="#94a3b8"/>
+            </radialGradient>
+          </defs>
+          <circle cx="60" cy="60" r="54" fill="url(#ballG)" stroke="#0f172a" stroke-width="2.5"/>
+          <path d="M60 26 L82 42 L74 68 L46 68 L38 42 Z" fill="#0f172a"/>
+          <path d="M60 26 L60 8 M82 42 L102 34 M74 68 L86 94 M46 68 L34 94 M38 42 L18 34" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(250,204,21,0.5)" stroke-width="2"/>
+        </svg>
+
+        <div class="showcase-trophy-wrap">
+          <svg viewBox="0 0 200 260" style="width:100%;height:auto" aria-label="Piala Dunia">
+            <defs>
+              <linearGradient id="tA" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fff3b0"/>
+                <stop offset="35%" stop-color="#f5c542"/>
+                <stop offset="70%" stop-color="#c48a12"/>
+                <stop offset="100%" stop-color="#7a5200"/>
+              </linearGradient>
+              <radialGradient id="tG" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#fff7c2"/>
+                <stop offset="45%" stop-color="#e2ad1c"/>
+                <stop offset="100%" stop-color="#8b5e00"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="100" cy="244" rx="58" ry="10" fill="rgba(0,0,0,0.55)"/>
+            <ellipse cx="100" cy="234" rx="52" ry="11" fill="#0f7a3b" stroke="#f5c542" stroke-width="3"/>
+            <rect x="74" y="206" width="52" height="18" rx="5" fill="url(#tA)"/>
+            <path d="M80 206 C78 176,72 152,72 134 L128 134 C128 152,122 176,120 206 Z" fill="url(#tA)"/>
+            <path d="M72 134 C50 120,44 94,54 68 C62 52,78 48,88 62 C80 72,74 88,76 102 C78 118,86 128,96 134 Z" fill="url(#tA)"/>
+            <path d="M128 134 C150 120,156 94,146 68 C138 52,122 48,112 62 C120 72,126 88,124 102 C122 118,114 128,104 134 Z" fill="url(#tA)"/>
+            <circle cx="100" cy="82" r="42" fill="url(#tG)" stroke="#6b4700" stroke-width="2.5"/>
+            <path d="M72 62 C86 46,114 46,128 62" fill="none" stroke="rgba(255,250,210,0.7)" stroke-width="3"/>
+            <path d="M64 88 C84 78,116 78,136 88" fill="none" stroke="rgba(80,50,0,0.4)" stroke-width="2.5"/>
+            <ellipse cx="86" cy="64" rx="12" ry="7" fill="rgba(255,255,255,0.4)" transform="rotate(-25 86 64)"/>
+          </svg>
+        </div>
+
+        <div class="player-fc-grid">
+          <div class="fc-player">
+            <div class="fc-top"><div><div class="fc-ovr">90</div><div class="fc-pos">CAM</div></div><div class="fc-num">5</div></div>
+            <div class="fc-name">Jude Bellingham</div>
+            <div class="fc-nation">🏴 England · Real Madrid</div>
+          </div>
+          <div class="fc-player red">
+            <div class="fc-top"><div><div class="fc-ovr">89</div><div class="fc-pos">RW</div></div><div class="fc-num">19</div></div>
+            <div class="fc-name">Lamine Yamal</div>
+            <div class="fc-nation">🇪🇸 Spain · Barcelona</div>
+          </div>
+          <div class="fc-player gold">
+            <div class="fc-top"><div><div class="fc-ovr">93</div><div class="fc-pos">RW</div></div><div class="fc-num">10</div></div>
+            <div class="fc-name">Lionel Messi</div>
+            <div class="fc-nation">🇦🇷 Argentina · Inter Miami</div>
+          </div>
+          <div class="fc-player green">
+            <div class="fc-top"><div><div class="fc-ovr">92</div><div class="fc-pos">ST</div></div><div class="fc-num">9</div></div>
+            <div class="fc-name">Kylian Mbappé</div>
+            <div class="fc-nation">🇫🇷 France · Real Madrid</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="bench">
+  <div class="section-head"><span class="num">01</span><h2>Simulasi Arena</h2></div>
+  <p class="desc">
+    Hitung jumlah kemungkinan urutan penendang menggunakan konsep permutasi dan faktorial. Dengan dukungan BigInt, sistem dapat menghasilkan perhitungan eksak hingga 17.000! (sekitar 64.000 digit), mengikuti skala data FIFA Player Stats Database.
+  </p>
+  <p class="desc" style="margin-top:-12px;">
+    Pilih metode algoritma, tentukan jumlah pemain, lalu jalankan simulasi untuk melihat hasil dan membandingkan performa.
+  </p>
+
+  <div class="bench-grid">
+    <div class="panel">
+      <div class="panel-label">Mode Algoritma</div>
+      <div class="mode-row" id="modeRow">
+        <button data-mode="iterative" class="mode-btn active">Iteratif</button>
+        <button data-mode="recursive" class="mode-btn">Rekursif</button>
+        <button data-mode="both" class="mode-btn">Bandingkan</button>
+      </div>
+      <p class="hint">
+        <strong>ITERATIF</strong> – Menghitung faktorial menggunakan perulangan (loop).<br>
+        <strong>REKURSIF</strong> – Menghitung faktorial melalui pemanggilan fungsi secara berulang.<br>
+        <strong>BANDINGKAN</strong> – Menjalankan kedua metode dan membandingkan waktu eksekusinya.
+      </p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-label">Jumlah Penendang (n)</div>
+      <div class="size-show">
+        <span id="sizeBig" class="size-big">100</span>
+        <span class="size-unit">pemain</span>
+      </div>
+      <input type="range" id="sizeRange" min="1" max="17000" value="100" step="1">
+      <div class="range-marks mono">
+        <span>1</span><span>5rb</span><span>10rb</span><span>15rb</span><span>17rb</span>
+      </div>
+      <div class="preset-row" id="presetRow">
+        <button class="preset" data-n="10">10</button>
+        <button class="preset" data-n="100">100</button>
+        <button class="preset" data-n="500">500</button>
+        <button class="preset" data-n="1000">1000</button>
+        <button class="preset" data-n="2500">2500</button>
+        <button class="preset" data-n="5000">5000</button>
+        <button class="preset" data-n="10000">10000</button>
+        <button class="preset" data-n="17000">17000</button>
+      </div>
+      <div class="action-row">
+        <button class="btn-primary" id="btnRun">▶ Jalankan Simulasi</button>
+        <button class="btn-secondary" id="btnSweep">⚡ Sweep 10 → 17.000</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="result">
+  <div class="section-head"><span class="num">02</span><h2>Hasil &amp; Perbandingan</h2></div>
+  <p class="desc">
+    Hasil perhitungan total susunan permutasi (N!) dan perbandingan waktu eksekusi antara metode Iteratif dan Rekursif.
+  </p>
+
+  <div class="summary-card" id="summaryCard">
+    <div class="summary-head">
+      <div>
+        <span class="summary-badge" id="sumModeBadge">SIMULASI</span>
+        <h3 id="sumTitle">Hasil Pada N = —</h3>
+      </div>
+      <span class="summary-n-pill mono" id="sumNPill">— pemain</span>
+    </div>
+
+    <div class="summary-total">
+      <div class="k">Total Permutasi / Susunan (N!)</div>
+      <div class="v mono" id="sumTotal">—</div>
+      <div class="sub" id="sumSub">Susunan urutan penendang</div>
+    </div>
+
+    <div class="summary-times">
+      <div class="sum-box iter">
+        <div class="k">Iteratif (Loop)</div>
+        <div class="v mono" id="sumIter">—</div>
+        <div class="sub mono" id="sumIterNs">—</div>
+      </div>
+      <div class="sum-box recur">
+        <div class="k">Rekursif (Rekursi)</div>
+        <div class="v mono" id="sumRecur">—</div>
+        <div class="sub mono" id="sumRecurNs">—</div>
+      </div>
+    </div>
+
+    <div class="summary-speed">
+      <div class="speed-top">
+        <span class="k">Adu Kecepatan (N=<span id="sumSpeedN">—</span>)</span>
+        <span class="speed-pill" id="sumSpeedPill">—</span>
+      </div>
+      <div class="speed-row">
+        <span class="lbl mono">ITERATIF</span>
+        <div class="bar-track"><div class="bar-fill iter" id="barIter"></div></div>
+      </div>
+      <div class="speed-row">
+        <span class="lbl mono">REKURSIF</span>
+        <div class="bar-track"><div class="bar-fill recur" id="barRecur"></div></div>
+      </div>
+      <div class="speed-note">Bar yang lebih pendek berarti waktu eksekusi lebih cepat.</div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead id="resultHead"></thead>
+      <tbody id="resultBody"></tbody>
+    </table>
+  </div>
+
+  <div class="action-row" style="margin-top:12px">
+    <button class="btn-small" id="btnClear">✕ Clear Data</button>
+    <button class="btn-small" id="btnCopy">⧉ Copy CSV</button>
+  </div>
+
+  <div class="chart-wrap">
+    <div class="chart-head">
+      <span class="chart-title" id="chartTitle">Grafik Running Time (ms) vs Jumlah Penendang (n)</span>
+      <div class="chart-legend">
+        <span class="leg leg-iter">Iteratif</span>
+        <span class="leg leg-recur">Rekursif</span>
+      </div>
+    </div>
+    <div class="chart-box"><canvas id="chartCanvas"></canvas></div>
+    <div class="chart-note" id="chartNote">Grafik digambar dari kiri ke kanan setelah data masuk.</div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat">
+      <div class="k">Rasio Terakhir (R / I)</div>
+      <div class="v" id="statRatio">—</div>
+    </div>
+    <div class="stat">
+      <div class="k">T(n) Iteratif</div>
+      <div class="v mono">n + 1</div>
+      <small>→ O(n)</small>
+    </div>
+    <div class="stat">
+      <div class="k">T(n) Rekursif</div>
+      <div class="v mono">T(n-1) + 1</div>
+      <small>→ O(n)</small>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="complexity">
+  <div class="section-head"><span class="num">03</span><h2>Analisis Kompleksitas</h2></div>
+  <p class="desc">
+    Penjelasan kompleksitas waktu (time complexity) dan kompleksitas ruang (space complexity) berdasarkan algoritma yang dijalankan dan hasil benchmark.
+  </p>
+
+  <div class="complexity-grid">
+    <div class="comp-card">
+      <h3>⏱ Kompleksitas Waktu</h3>
+      <ul class="comp-list">
+        <li>
+          <strong>Iteratif:</strong> perulangan berjalan dari <span class="hl">2 sampai n</span>, sehingga <span class="hl">T(n) = n + 1 → O(n)</span> operasi perkalian.
+        </li>
+        <li>
+          <strong>Rekursif:</strong> relasi rekurensi <span class="hl-recur">T(n) = T(n-1) + 1</span> dengan basis <span class="hl-recur">T(1) = 1</span>, sehingga <span class="hl-recur">O(n)</span> pemanggilan fungsi.
+        </li>
+        <li>
+          <strong>Hasil Benchmark:</strong> seiring bertambahnya <code>n</code>, waktu kedua metode naik mengikuti tren linear terhadap jumlah langkah perkalian. Rekursif cenderung lebih lambat karena ada overhead pemanggilan fungsi dan alokasi stack frame di setiap tingkat rekursi.
+        </li>
+      </ul>
+      <div class="comp-note">
+        Catatan: untuk <code>big.Int</code> berukuran besar (hingga ~64.000 digit), biaya satu operasi perkalian tidak konstan, sehingga pertumbuhan waktu nyata juga dipengaruhi ukuran digit hasil.
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <h3>💾 Kompleksitas Ruang</h3>
+      <ul class="comp-list">
+        <li>
+          <strong>Iteratif:</strong> hanya menggunakan variabel loop dan penampung hasil, sehingga ruang tambahan di luar bilangan hasil adalah <span class="hl">O(1)</span>.
+        </li>
+        <li>
+          <strong>Rekursif:</strong> setiap pemanggilan menyimpan frame di call stack hingga kedalaman <code>n</code>, sehingga kompleksitas ruang stack adalah <span class="hl-recur">O(n)</span>.
+        </li>
+        <li>
+          <strong>Penyimpanan Hasil:</strong> nilai <code>n!</code> membutuhkan sekitar <code>n log n</code> bit (pada <code>n = 17.000</code> sekitar 64.000 digit), dan ini berlaku untuk kedua metode.
+        </li>
+      </ul>
+      <div class="comp-note">
+        Karena Rekursif membutuhkan stack <code>O(n)</code>, untuk <code>n</code> sangat besar metode Iteratif lebih aman dari risiko stack overflow dan lebih hemat memori.
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© KickOrder Lab — Tugas Besar AKA · FIFA World Cup Edition</span>
+  <span class="mono">Dataset: Kaggle · FIFA Player Stats Database (~17.000+ pemain)</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@11.11.17/dist/motion.min.js"></script>
+<script>
+(function () {
+
+  // Background: bola + kartu kuning + piala mini
+  (function initBackground() {
+    var canvas = document.getElementById('bgCanvas');
+    var ctx = canvas.getContext('2d');
+    var W = 0, H = 0, balls = [], cards = [], trophies = [];
+
+    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+    resize();
+
+    function drawBall(b) {
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot); ctx.globalAlpha = b.alpha;
+      ctx.fillStyle = '#f1f5f0'; ctx.beginPath(); ctx.arc(0, 0, b.r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0a1a0f'; ctx.beginPath();
+      for (var i = 0; i < 5; i++) {
+        var a = -Math.PI / 2 + i * 2 * Math.PI / 5;
+        var px = Math.cos(a) * b.r * 0.4, py = Math.sin(a) * b.r * 0.4;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill();
+      for (var k = 0; k < 5; k++) {
+        var ak = -Math.PI / 2 + k * 2 * Math.PI / 5;
+        var kx = Math.cos(ak) * b.r * 0.82, ky = Math.sin(ak) * b.r * 0.82;
+        ctx.beginPath(); ctx.arc(kx, ky, b.r * 0.17, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(10,26,15,0.5)'; ctx.lineWidth = Math.max(1, b.r * 0.05);
+      ctx.beginPath(); ctx.arc(0, 0, b.r * 0.98, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCard(c) {
+      ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot); ctx.globalAlpha = c.alpha;
+      ctx.fillStyle = '#facc15'; ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+      ctx.restore();
+    }
+
+    function drawTrophy(t) {
+      ctx.save(); ctx.translate(t.x, t.y); ctx.scale(t.s, t.s); ctx.globalAlpha = t.alpha;
+      ctx.fillStyle = '#f5c542'; ctx.fillRect(-14, 22, 28, 6);
+      ctx.beginPath(); ctx.moveTo(-6, 22); ctx.lineTo(-4, 2); ctx.lineTo(4, 2); ctx.lineTo(6, 22); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -8, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function spawn() {
+      balls = []; cards = []; trophies = [];
+      var area = W * H;
+      for (var i = 0; i < Math.max(4, Math.min(10, Math.floor(area / 180000))); i++) {
+        balls.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28, r: 16 + Math.random() * 30, rot: Math.random() * 6.28, rotSpeed: (Math.random() - 0.5) * 0.01, alpha: 0.05 + Math.random() * 0.06 });
+      }
+      for (var j = 0; j < 5; j++) {
+        cards.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.14, vy: (Math.random() - 0.5) * 0.14, w: 14, h: 20, rot: (Math.random() - 0.5) * 0.6, alpha: 0.04 + Math.random() * 0.04 });
+      }
+      for (var t = 0; t < 3; t++) {
+        trophies.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.1, vy: (Math.random() - 0.5) * 0.1, s: 0.8 + Math.random() * 0.35, alpha: 0.05 + Math.random() * 0.04 });
+      }
+    }
+    spawn();
+    window.addEventListener('resize', function () { resize(); spawn(); });
+
+    function tick() {
+      ctx.clearRect(0, 0, W, H);
+      cards.forEach(function (c) { c.x += c.vx; c.y += c.vy; c.rot += 0.002; if (c.x < -40) c.x = W + 40; if (c.x > W + 40) c.x = -40; if (c.y < -40) c.y = H + 40; if (c.y > H + 40) c.y = -40; drawCard(c); });
+      trophies.forEach(function (t) { t.x += t.vx; t.y += t.vy; if (t.x < -60) t.x = W + 60; if (t.x > W + 60) t.x = -60; if (t.y < -60) t.y = H + 60; if (t.y > H + 60) t.y = -60; drawTrophy(t); });
+      balls.forEach(function (b) { b.x += b.vx; b.y += b.vy; b.rot += b.rotSpeed; if (b.x < -b.r * 2) b.x = W + b.r * 2; if (b.x > W + b.r * 2) b.x = -b.r * 2; if (b.y < -b.r * 2) b.y = H + b.r * 2; if (b.y > H + b.r * 2) b.y = -b.r * 2; drawBall(b); });
+      requestAnimationFrame(tick);
+    }
+    tick();
+  })();
+
+  // STATE
+  var currentMode = 'iterative';
+  var histories = { iterative: [], recursive: [], both: [] };
+  var lastAddedN = -1;
+  var lastData = null;
+
+  var sizeRange = document.getElementById('sizeRange');
+  var sizeBig = document.getElementById('sizeBig');
+  var resultHead = document.getElementById('resultHead');
+  var resultBody = document.getElementById('resultBody');
+  var statRatio = document.getElementById('statRatio');
+  var btnRun = document.getElementById('btnRun');
+  var btnSweep = document.getElementById('btnSweep');
+  var chartNote = document.getElementById('chartNote');
+  var chartTitle = document.getElementById('chartTitle');
+  var canvas = document.getElementById('chartCanvas');
+  var ctx = canvas.getContext('2d');
+
+  function getList() { return histories[currentMode] || []; }
+
+  function formatAngka(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function hitungFaktorialBigInt(n) {
+    var hasil = 1n;
+    for (var i = 2n; i <= BigInt(n); i++) {
+      hasil *= i;
+    }
+    return hasil;
+  }
+
+  function formatTotalPermutasi(n, digitsFromServer) {
+    if (n <= 0) return '—';
+    if (n <= 1000) {
+      var s = hitungFaktorialBigInt(n).toString();
+      return formatAngka(s);
+    }
+    var sBig = hitungFaktorialBigInt(n).toString();
+    var totalDigit = digitsFromServer > 0 ? digitsFromServer : sBig.length;
+    return sBig.slice(0, 12) + ' ... ' + sBig.slice(-12) +
+      ' (' + formatAngka(totalDigit) + ' digit)';
+  }
+
+  function formatNsFromMs(ms) {
+    if (ms === undefined || ms === null || ms <= 0) return '—';
+    var ns = ms * 1e6;
+    return formatAngka(Math.round(ns)) + ' ns';
+  }
+
+  function updateSummary(data) {
+    if (!data) return;
+    lastData = data;
+    var n = data.n;
+    var modeLabel = data.mode === 'both' ? 'BANDINGKAN' :
+                    data.mode === 'iterative' ? 'ITERATIF' : 'REKURSIF';
+
+    document.getElementById('sumModeBadge').textContent = modeLabel;
+    document.getElementById('sumTitle').textContent = 'Hasil Pada N = ' + formatAngka(n);
+    document.getElementById('sumNPill').textContent = formatAngka(n) + ' pemain';
+    document.getElementById('sumTotal').textContent = formatTotalPermutasi(n, data.digits);
+    document.getElementById('sumSub').textContent = 'Susunan urutan penendang untuk K1..K' + n;
+
+    var iterMs = data.iter_ms;
+    var recurMs = data.recur_ms;
+
+    document.getElementById('sumIter').textContent =
+      (iterMs > 0) ? formatMs(iterMs) + ' ms' : '—';
+    document.getElementById('sumIterNs').textContent = formatNsFromMs(iterMs);
+
+    document.getElementById('sumRecur').textContent =
+      (recurMs > 0) ? formatMs(recurMs) + ' ms' : '—';
+    document.getElementById('sumRecurNs').textContent = formatNsFromMs(recurMs);
+
+    document.getElementById('sumSpeedN').textContent = formatAngka(n);
+    var pill = document.getElementById('sumSpeedPill');
+    var barIter = document.getElementById('barIter');
+    var barRecur = document.getElementById('barRecur');
+
+    if (iterMs > 0 && recurMs > 0) {
+      var maxMs = Math.max(iterMs, recurMs);
+      barIter.style.width = Math.max(6, (iterMs / maxMs) * 100) + '%';
+      barRecur.style.width = Math.max(6, (recurMs / maxMs) * 100) + '%';
+
+      if (iterMs <= recurMs) {
+        var r1 = recurMs / iterMs;
+        pill.textContent = 'Iteratif ' + r1.toFixed(2) + '× lebih cepat';
+        pill.style.color = 'var(--lime)';
+        pill.style.borderColor = 'rgba(190,242,100,0.45)';
+        pill.style.background = 'rgba(190,242,100,0.12)';
+      } else {
+        var r2 = iterMs / recurMs;
+        pill.textContent = 'Rekursif ' + r2.toFixed(2) + '× lebih cepat';
+        pill.style.color = 'var(--amber)';
+        pill.style.borderColor = 'rgba(250,204,21,0.45)';
+        pill.style.background = 'rgba(250,204,21,0.12)';
+      }
+    } else {
+      barIter.style.width = iterMs > 0 ? '100%' : '0%';
+      barRecur.style.width = recurMs > 0 ? '100%' : '0%';
+      pill.textContent = 'Mode ' + modeLabel.toLowerCase() + ' (jalankan Bandingkan untuk adu kecepatan)';
+      pill.style.color = 'var(--gold)';
+      pill.style.borderColor = 'rgba(245,197,66,0.45)';
+      pill.style.background = 'rgba(245,197,66,0.12)';
+    }
+  }
+
+  function resetSummary() {
+    document.getElementById('sumModeBadge').textContent = 'SIMULASI';
+    document.getElementById('sumTitle').textContent = 'Hasil Pada N = —';
+    document.getElementById('sumNPill').textContent = '— pemain';
+    document.getElementById('sumTotal').textContent = '—';
+    document.getElementById('sumSub').textContent = 'Susunan urutan penendang';
+    document.getElementById('sumIter').textContent = '—';
+    document.getElementById('sumIterNs').textContent = '—';
+    document.getElementById('sumRecur').textContent = '—';
+    document.getElementById('sumRecurNs').textContent = '—';
+    document.getElementById('sumSpeedN').textContent = '—';
+    document.getElementById('sumSpeedPill').textContent = '—';
+    document.getElementById('barIter').style.width = '0%';
+    document.getElementById('barRecur').style.width = '0%';
+  }
+
+  document.getElementById('modeRow').addEventListener('click', function (e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    this.querySelectorAll('button').forEach(function (b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    currentMode = btn.dataset.mode;
+    lastAddedN = -1;
+    renderTable();
+    drawChart(false);
+    updateLegend();
+    updateRatio();
+  });
+
+  sizeRange.addEventListener('input', function () {
+    sizeBig.textContent = formatAngka(this.value);
+  });
+
+  document.querySelectorAll('.preset').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var n = parseInt(this.dataset.n, 10);
+      sizeRange.value = n;
+      sizeBig.textContent = formatAngka(n);
+    });
+  });
+
+  function formatMs(v) {
+    if (v === undefined || v === null || isNaN(v) || v <= 0) return '—';
+    if (v < 0.000001) return v.toExponential(2);
+    if (v < 0.001) return v.toFixed(6);
+    if (v < 1) return v.toFixed(4);
+    return v.toFixed(2);
+  }
+
+  function upsertHistory(item) {
+    var list = histories[item.mode];
+    if (!list) return;
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) if (list[i].n === item.n) { idx = i; break; }
+    if (idx >= 0) list[idx] = item; else list.push(item);
+    list.sort(function (a, b) { return a.n - b.n; });
+  }
+
+  function renderTable() {
+    var list = getList();
+    var th = '';
+    if (currentMode === 'iterative') {
+      th = '<tr><th>n</th><th>Iteratif (ms)</th><th>Digit n!</th></tr>';
+    } else if (currentMode === 'recursive') {
+      th = '<tr><th>n</th><th>Rekursif (ms)</th><th>Digit n!</th></tr>';
+    } else {
+      th = '<tr><th>n</th><th>Iteratif (ms)</th><th>Rekursif (ms)</th><th>Rasio R / I</th><th>Digit n!</th><th>Validasi</th></tr>';
+    }
+    resultHead.innerHTML = th;
+
+    if (list.length === 0) {
+      var colspan = currentMode === 'both' ? 6 : 3;
+      resultBody.innerHTML =
+        '<tr class="empty-row"><td colspan="' + colspan + '">' +
+        '<div><strong style="color:var(--cream);">Belum ada data.</strong></div>' +
+        '<div style="margin-top:4px;">Atur jumlah penendang lalu tekan <strong>Jalankan Simulasi</strong> atau <strong>Sweep 10 → 17.000</strong>.</div>' +
+        '</td></tr>';
+      return;
+    }
+
+    var rows = '';
+    var desc = list.slice().sort(function (a, b) { return b.n - a.n; });
+    for (var i = 0; i < desc.length; i++) {
+      var h = desc[i];
+      var lastCls = (h.n === lastAddedN) ? ' class="last-row"' : '';
+      var digitStr = h.digits > 0 ? formatAngka(h.digits) + ' digit' : '—';
+      if (currentMode === 'iterative') {
+        rows += '<tr' + lastCls + '>' +
+          '<td>' + formatAngka(h.n) + '</td>' +
+          '<td class="td-iter">' + formatMs(h.iter_ms) + '</td>' +
+          '<td>' + digitStr + '</td>' +
+          '</tr>';
+      } else if (currentMode === 'recursive') {
+        rows += '<tr' + lastCls + '>' +
+          '<td>' + formatAngka(h.n) + '</td>' +
+          '<td class="td-recur">' + formatMs(h.recur_ms) + '</td>' +
+          '<td>' + digitStr + '</td>' +
+          '</tr>';
+      } else {
+        var ratio = (h.recur_ms > 0 && h.iter_ms > 0)
+          ? (h.recur_ms / h.iter_ms).toFixed(2) + '×' : '—';
+        rows += '<tr' + lastCls + '>' +
+          '<td>' + formatAngka(h.n) + '</td>' +
+          '<td class="td-iter">' + formatMs(h.iter_ms) + '</td>' +
+          '<td class="td-recur">' + formatMs(h.recur_ms) + '</td>' +
+          '<td>' + ratio + '</td>' +
+          '<td>' + digitStr + '</td>' +
+          '<td><span class="tag ' + (h.match ? 'tag-ok' : '') + '">' + (h.match ? 'Sama' : 'Beda') + '</span></td>' +
+          '</tr>';
+      }
+    }
+    resultBody.innerHTML = rows;
+  }
+
+  function updateLegend() {
+    var legend = document.querySelector('.chart-legend');
+    legend.querySelector('.leg-iter').style.display =
+      (currentMode === 'iterative' || currentMode === 'both') ? 'inline' : 'none';
+    legend.querySelector('.leg-recur').style.display =
+      (currentMode === 'recursive' || currentMode === 'both') ? 'inline' : 'none';
+    chartTitle.textContent = 'Grafik Running Time (ms) vs Jumlah Penendang (n)';
+  }
+
+  function updateRatio() {
+    if (currentMode !== 'both') { statRatio.textContent = '—'; return; }
+    var list = getList();
+    if (list.length === 0) { statRatio.textContent = '—'; return; }
+    var last = list[list.length - 1];
+    if (last.iter_ms > 0 && last.recur_ms > 0) {
+      var r = last.recur_ms / last.iter_ms;
+      statRatio.textContent = r.toFixed(2) + '×';
+      statRatio.style.color = r > 1 ? 'var(--amber)' : 'var(--lime)';
+    } else {
+      statRatio.textContent = '—';
+    }
+  }
+
+  var _chartLoopId = null;
+
+  function drawSmoothLine(points, strokeColor, fillColor, baseY, clipRight, pulsePhase) {
+    if (points.length === 0) return;
+
+    ctx.save();
+    if (clipRight !== undefined && clipRight !== null) {
+      ctx.beginPath();
+      ctx.rect(0, 0, clipRight, canvas.height);
+      ctx.clip();
+    }
+
+    if (points.length > 1) {
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (var i = 0; i < points.length - 1; i++) {
+        var p0 = i === 0 ? points[i] : points[i - 1];
+        var p1 = points[i];
+        var p2 = points[i + 1];
+        var p3 = i === points.length - 2 ? points[i + 1] : points[i + 2];
+        ctx.bezierCurveTo(
+          p1.x + (p2.x - p0.x) / 6, p1.y + (p2.y - p0.y) / 6,
+          p2.x - (p3.x - p1.x) / 6, p2.y - (p3.y - p1.y) / 6,
+          p2.x, p2.y
+        );
+      }
+      ctx.lineTo(points[points.length - 1].x, baseY);
+      ctx.lineTo(points[0].x, baseY);
+      ctx.closePath();
+      ctx.fillStyle = fillColor;
+      ctx.fill();
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for (var i2 = 0; i2 < points.length - 1; i2++) {
+      var a0 = i2 === 0 ? points[i2] : points[i2 - 1];
+      var a1 = points[i2];
+      var a2 = points[i2 + 1];
+      var a3 = i2 === points.length - 2 ? points[i2 + 1] : points[i2 + 2];
+      ctx.bezierCurveTo(
+        a1.x + (a2.x - a0.x) / 6, a1.y + (a2.y - a0.y) / 6,
+        a2.x - (a3.x - a1.x) / 6, a2.y - (a3.y - a1.y) / 6,
+        a2.x, a2.y
+      );
+    }
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.shadowColor = strokeColor;
+    ctx.shadowBlur = 10;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    for (var k = 0; k < points.length; k++) {
+      var pulse = pulsePhase !== undefined ? 1 + Math.sin(pulsePhase + k * 0.6) * 0.35 : 1;
+      ctx.beginPath();
+      ctx.arc(points[k].x, points[k].y, 4 * pulse, 0, Math.PI * 2);
+      ctx.fillStyle = strokeColor;
+      ctx.fill();
+      ctx.strokeStyle = '#060a12';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawChart(animate) {
+    if (animate === undefined) animate = true;
+
+    if (_chartLoopId) {
+      cancelAnimationFrame(_chartLoopId);
+      _chartLoopId = null;
+    }
+
+    var rect = canvas.parentElement.getBoundingClientRect();
+    var dpr = window.devicePixelRatio || 1;
+    var W = Math.max(300, rect.width);
+    var H = Math.max(200, rect.height);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var pad = { top: 18, right: 24, bottom: 42, left: 78 };
+    var baseY = pad.top + (H - pad.top - pad.bottom);
+    var plotW = W - pad.left - pad.right;
+    var plotH = H - pad.top - pad.bottom;
+
+    var list = getList();
+    var startTime = performance.now();
+    var duration = (animate && list.length > 0) ? 900 : 0;
+
+    function render(progress, pulsePhase) {
+      ctx.clearRect(0, 0, W, H);
+
+      ctx.strokeStyle = 'rgba(34,49,72,0.7)';
+      ctx.lineWidth = 1;
+      for (var i = 0; i <= 5; i++) {
+        var y = pad.top + (plotH * i) / 5;
+        ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + plotW, y); ctx.stroke();
+      }
+      for (var j = 0; j <= 5; j++) {
+        var x = pad.left + (plotW * j) / 5;
+        ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, pad.top + plotH); ctx.stroke();
+      }
+
+      if (list.length === 0) {
+        ctx.fillStyle = '#8ba0b8';
+        ctx.font = '12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('Belum ada data — jalankan simulasi dulu', pad.left + plotW / 2, pad.top + plotH / 2 - 8);
+        ctx.fillStyle = '#5a708a';
+        ctx.font = '11px "Inter", sans-serif';
+        ctx.fillText('Garis akan muncul di sini setelah ada hasil', pad.left + plotW / 2, pad.top + plotH / 2 + 14);
+        chartNote.textContent = 'Belum ada data untuk digrafikkan.';
+        return;
+      }
+
+      var maxN = 1, maxY = 0;
+      for (var k = 0; k < list.length; k++) {
+        if (list[k].n > maxN) maxN = list[k].n;
+        if ((currentMode === 'iterative' || currentMode === 'both') && list[k].iter_ms > maxY) maxY = list[k].iter_ms;
+        if ((currentMode === 'recursive' || currentMode === 'both') && list[k].recur_ms > maxY) maxY = list[k].recur_ms;
+      }
+      if (maxY <= 0) maxY = 0.001;
+      maxY = maxY * 1.15;
+
+      ctx.fillStyle = '#8ba0b8';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      for (var yi = 0; yi <= 5; yi++) {
+        var val = maxY * (1 - yi / 5);
+        var yy = pad.top + (plotH * yi) / 5;
+        var label = val < 0.001 ? val.toExponential(1) : val.toFixed(3);
+        ctx.fillText(label + ' ms', pad.left - 8, yy + 3);
+      }
+      ctx.textAlign = 'center';
+      for (var xi = 0; xi <= 5; xi++) {
+        var nVal = Math.round((maxN * xi) / 5);
+        var xx = pad.left + (plotW * xi) / 5;
+        ctx.fillText('n=' + nVal, xx, pad.top + plotH + 20);
+      }
+
+      function xPos(n) {
+        if (maxN === 1) return pad.left + plotW / 2;
+        return pad.left + ((n - 1) / (maxN - 1)) * plotW;
+      }
+      function yPos(ms) {
+        return pad.top + plotH - (ms / maxY) * plotH;
+      }
+
+      var iterPts = [], recurPts = [];
+      for (var m = 0; m < list.length; m++) {
+        if ((currentMode === 'iterative' || currentMode === 'both') && list[m].iter_ms > 0) {
+          iterPts.push({ x: xPos(list[m].n), y: yPos(list[m].iter_ms) });
+        }
+        if ((currentMode === 'recursive' || currentMode === 'both') && list[m].recur_ms > 0) {
+          recurPts.push({ x: xPos(list[m].n), y: yPos(list[m].recur_ms) });
+        }
+      }
+
+      var clipRight = pad.left + plotW * progress + 20;
+
+      if (currentMode === 'recursive' || currentMode === 'both') {
+        drawSmoothLine(recurPts, '#facc15', 'rgba(250,204,21,0.08)', baseY, clipRight, pulsePhase);
+      }
+      if (currentMode === 'iterative' || currentMode === 'both') {
+        drawSmoothLine(iterPts, '#bef264', 'rgba(190,242,100,0.09)', baseY, clipRight, pulsePhase);
+      }
+
+      chartNote.textContent = 'Total titik: ' + list.length +
+        ' · n maks: ' + formatAngka(maxN) +
+        ' · waktu maks: ' + formatMs(maxY) + ' ms';
+    }
+
+    if (list.length === 0) {
+      render(1, 0);
+      return;
+    }
+
+    function loop(now) {
+      var elapsed = now - startTime;
+      var progress = duration > 0 ? Math.min(1, elapsed / duration) : 1;
+      var eased = 1 - Math.pow(1 - progress, 3);
+      render(eased, now / 350);
+      _chartLoopId = requestAnimationFrame(loop);
+    }
+    _chartLoopId = requestAnimationFrame(loop);
+  }
+
+  function fetchBenchmark(n, mode) {
+    return fetch('/api/bench?n=' + encodeURIComponent(n) + '&mode=' + encodeURIComponent(mode))
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      });
+  }
+
+  function runSingle(n) {
+    btnRun.disabled = true;
+    var old = btnRun.textContent;
+    btnRun.textContent = 'Menghitung n=' + formatAngka(n) + '...';
+
+    fetchBenchmark(n, currentMode)
+      .then(function (data) {
+        lastAddedN = data.n;
+        upsertHistory(data);
+        renderTable();
+        updateSummary(data);
+        drawChart(true);
+        updateRatio();
+      })
+      .catch(function (err) {
+        resultHead.innerHTML = '<tr><th>Status</th></tr>';
+        resultBody.innerHTML =
+          '<tr class="empty-row"><td>Gagal memanggil server Go: ' + err.message +
+          '.<br>Pastikan <code>go run .</code> masih jalan di terminal.</td></tr>';
+      })
+      .finally(function () {
+        btnRun.disabled = false;
+        btnRun.textContent = old;
+      });
+  }
+
+  btnRun.addEventListener('click', function () {
+    var n = parseInt(sizeRange.value, 10);
+    if (isNaN(n) || n < 1) n = 100;
+    runSingle(n);
+  });
+
+  btnSweep.addEventListener('click', function () {
+    var points = [10, 100, 500, 1000, 2500, 5000, 10000, 17000];
+    var sweepMode = currentMode;
+    var label = sweepMode === 'iterative' ? 'Iteratif' :
+                sweepMode === 'recursive' ? 'Rekursif' : 'Bandingkan';
+    btnSweep.disabled = true;
+    btnRun.disabled = true;
+    var idx = 0;
+
+    function next() {
+      if (idx >= points.length) {
+        btnSweep.disabled = false;
+        btnRun.disabled = false;
+        btnSweep.textContent = '⚡ Sweep 10 → 17.000';
+        return;
+      }
+      var n = points[idx++];
+      btnSweep.textContent = 'Sweep ' + label + ' n=' + formatAngka(n) + ' (' + idx + '/' + points.length + ')';
+      sizeRange.value = n;
+      sizeBig.textContent = formatAngka(n);
+
+      fetchBenchmark(n, sweepMode)
+        .then(function (data) {
+          lastAddedN = data.n;
+          upsertHistory(data);
+          renderTable();
+          updateSummary(data);
+          drawChart(true);
+          updateRatio();
+        })
+        .catch(function () {})
+        .finally(function () { setTimeout(next, 40); });
+    }
+    next();
+  });
+
+  document.getElementById('btnClear').addEventListener('click', function () {
+    histories[currentMode] = [];
+    lastAddedN = -1;
+    resetSummary();
+    renderTable();
+    drawChart(false);
+    updateRatio();
+  });
+
+  document.getElementById('btnCopy').addEventListener('click', function () {
+    var list = getList();
+    if (list.length === 0) { alert('Belum ada data.'); return; }
+    var lines = [];
+    if (currentMode === 'both') {
+      lines.push('n,iteratif_ms,rekursif_ms,rasio,digit,match');
+      list.forEach(function (h) {
+        var r = (h.recur_ms > 0 && h.iter_ms > 0) ? (h.recur_ms / h.iter_ms).toFixed(3) : '';
+        lines.push([h.n, h.iter_ms.toFixed(6), h.recur_ms.toFixed(6), r, h.digits, h.match ? 'YA' : 'TIDAK'].join(','));
+      });
+    } else if (currentMode === 'iterative') {
+      lines.push('n,iteratif_ms,digit');
+      list.forEach(function (h) { lines.push([h.n, h.iter_ms.toFixed(6), h.digits].join(',')); });
+    } else {
+      lines.push('n,rekursif_ms,digit');
+      list.forEach(function (h) { lines.push([h.n, h.recur_ms.toFixed(6), h.digits].join(',')); });
+    }
+    var csv = lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(csv).then(function () { alert('CSV di-copy.'); }, function () { window.prompt('Copy manual:', csv); });
+    } else {
+      window.prompt('Copy manual:', csv);
+    }
+  });
+
+  window.addEventListener('resize', function () { drawChart(false); });
+
+  updateLegend();
+  renderTable();
+  drawChart(false);
+  updateRatio();
+
+  var scrollBar = document.getElementById('scrollBar');
+  function updateProgress() {
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    var p = h > 0 ? window.scrollY / h : 0;
+    if (scrollBar) scrollBar.style.transform = 'scaleX(' + p + ')';
+  }
+  window.addEventListener('scroll', updateProgress);
+  updateProgress();
+
+  try {
+    if (typeof Lenis !== 'undefined') {
+      var lenis = new Lenis({
+        duration: 1.1,
+        easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); }
+      });
+      function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+      requestAnimationFrame(raf);
+    }
+  } catch (e) {}
+
+  try {
+    if (typeof Motion !== 'undefined' && Motion.animate) {
+      document.querySelectorAll('.btn-primary, .btn-secondary, .btn-small, .mode-btn, .preset').forEach(function (el) {
+        el.addEventListener('click', function () {
+          Motion.animate(el, { scale: [1, 0.94, 1] }, { duration: 0.3 });
+        });
+      });
+    }
+  } catch (e) {}
+
+})();
+</script>
+</body>
+</html>
