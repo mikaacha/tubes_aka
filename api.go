@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"math/big"
 	"net/http"
 )
 
@@ -15,7 +16,6 @@ type StrukturRespon struct {
 	JumlahUlang int     `json:"repeats"`
 }
 
-// UbahStringKeAngka: konversi manual string digit ke int (tanpa strconv).
 func UbahStringKeAngka(s string) int {
 	if len(s) == 0 {
 		return 0
@@ -40,6 +40,9 @@ func ApiBenchmark(w http.ResponseWriter, r *http.Request) {
 	if mode == "" {
 		mode = "both"
 	}
+	if mode != "iterative" && mode != "recursive" && mode != "both" {
+		mode = "both"
+	}
 
 	n := UbahStringKeAngka(nStr)
 	if n < 1 {
@@ -53,25 +56,24 @@ func ApiBenchmark(w http.ResponseWriter, r *http.Request) {
 
 	waktuIter := -1.0
 	waktuRekur := -1.0
-	if mode == "iterative" || mode == "both" {
-		waktuIter = UkurWaktuIteratif(n)
-	}
-	if mode == "recursive" || mode == "both" {
-		waktuRekur = UkurWaktuRekursif(n)
+	var resIter, resRecur *big.Int
+
+	if mode == "both" {
+		waktuIter, waktuRekur, resIter, resRecur = UkurKedua(n)
+	} else if mode == "iterative" {
+		waktuIter, resIter = UkurWaktuIteratif(n)
+	} else if mode == "recursive" {
+		waktuRekur, resRecur = UkurWaktuRekursif(n)
 	}
 
 	jumlahDigit := 0
 	hasilSama := true
 
-	if mode == "iterative" {
-		res := FaktorialIteratif(n)
-		jumlahDigit = len(res.String())
-	} else if mode == "recursive" {
-		res := FaktorialRekursif(n)
-		jumlahDigit = len(res.String())
-	} else {
-		resIter := FaktorialIteratif(n)
-		resRecur := FaktorialRekursif(n)
+	if mode == "iterative" && resIter != nil {
+		jumlahDigit = len(resIter.String())
+	} else if mode == "recursive" && resRecur != nil {
+		jumlahDigit = len(resRecur.String())
+	} else if resIter != nil && resRecur != nil {
 		hasilSama = resIter.Cmp(resRecur) == 0
 		jumlahDigit = len(resIter.String())
 	}
