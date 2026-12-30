@@ -357,7 +357,7 @@ footer { padding: 28px 5vw; display: flex; justify-content: space-between; flex-
         <div class="wc-pill">🏆 FIFA WORLD CUP</div>
         <h1>KICK<span>ORDER</span><br><em>LAB</em></h1>
         <p class="hero-sub">
-          Menghitung jumlah kemungkinan susunan urutan penendang dalam adu penalti menggunakan konsep permutasi dan faktorial. Perhitungan dilakukan mulai dari jumlah pemain yang kecil hingga skala lebih besar, dengan nilai n maksimum mengacu pada jumlah pemain di FIFA Player Stats Database (Kaggle).
+          Menghitung n! kemungkinan urutan semua n penendang adu penalti. Perhitungan dilakukan mulai dari jumlah pemain yang kecil hingga skala lebih besar (1 sampai 17.000), mengikuti skala data FIFA Player Stats Database (Kaggle).
         </p>
       </div>
 
@@ -436,10 +436,7 @@ footer { padding: 28px 5vw; display: flex; justify-content: space-between; flex-
 <section class="section" id="bench">
   <div class="section-head"><span class="num">01</span><h2>Simulasi Arena</h2></div>
   <p class="desc">
-    Hitung jumlah kemungkinan urutan penendang menggunakan konsep permutasi dan faktorial. Dengan dukungan BigInt, sistem dapat menghasilkan perhitungan eksak hingga 17.000! (sekitar 64.000 digit). Nilai n maksimum mengacu pada jumlah pemain di FIFA Player Stats Database (Kaggle), bukan dibaca langsung oleh program.
-  </p>
-  <p class="desc" style="margin-top:-12px;">
-    Catatan: n! berarti seluruh n pemain diurutkan. Jika yang dihitung memilih k penendang dari n pemain, gunakan permutasi P(n, k) = n! / (n - k)!. Misal P(11, 5) = 11!/6! = 55.440.
+    Hitung jumlah kemungkinan urutan penendang menggunakan konsep permutasi dan faktorial. Dengan dukungan BigInt, sistem dapat menghasilkan perhitungan eksak hingga 17.000! (sekitar 64.000 digit), mengikuti skala data FIFA Player Stats Database.
   </p>
   <p class="desc" style="margin-top:-12px;">
     Pilih metode algoritma, tentukan jumlah pemain, lalu jalankan simulasi untuk melihat hasil dan membandingkan performa.
@@ -507,7 +504,7 @@ footer { padding: 28px 5vw; display: flex; justify-content: space-between; flex-
       <div class="k">Total Permutasi / Susunan (N!)</div>
       <div class="v mono" id="sumTotal">Belum dihitung</div>
       <div class="sub" id="sumSub">Susunan urutan penendang</div>
-      <div class="sub" style="opacity:.75;margin-top:6px;">Catatan: angka lengkap ditampilkan untuk n ≤ 200. Untuk n &gt; 200, ditampilkan notasi ilmiah + jumlah digit dari server (server tetap menghitung n! eksak).</div>
+      <div class="sub" style="opacity:.75;margin-top:6px;">Catatan: angka lengkap ditampilkan untuk n ≤ 200. Untuk n &gt; 200, ditampilkan notasi ilmiah dan jumlah digit dari server (server tetap menghitung n! eksak).</div>
     </div>
 
     <div class="summary-times">
@@ -570,14 +567,14 @@ footer { padding: 28px 5vw; display: flex; justify-content: space-between; flex-
       <div class="v" id="statRatio">Belum ada</div>
     </div>
     <div class="stat">
-      <div class="k">Perkalian Iteratif</div>
-      <div class="v mono">n-1</div>
-      <small>Langkah n + 1 → O(n)</small>
+      <div class="k">T(n) Iteratif</div>
+      <div class="v mono">n - 1</div>
+      <small>Perkalian n - 1 → O(n)</small>
     </div>
     <div class="stat">
-      <div class="k">Perkalian Rekursif</div>
-      <div class="v mono">n-1</div>
-      <small>Pemanggilan n → O(n)</small>
+      <div class="k">T(n) Rekursif</div>
+      <div class="v mono">n - 1</div>
+      <small>Basis T(1) = 0 → O(n)</small>
     </div>
   </div>
 </section>
@@ -593,17 +590,17 @@ footer { padding: 28px 5vw; display: flex; justify-content: space-between; flex-
       <h3>⏱ Kompleksitas Waktu</h3>
       <ul class="comp-list">
         <li>
-          <strong>Iteratif:</strong> perulangan berjalan dari <span class="hl">2 sampai n</span>. Jumlah langkah <span class="hl">n + 1</span>, jumlah perkalian <span class="hl">n-1</span>, sehingga <span class="hl">O(n)</span>.
+          <strong>Iteratif:</strong> perulangan berjalan dari <span class="hl">2 sampai n</span>. Jumlah langkah <span class="hl">n + 1</span>, jumlah perkalian <span class="hl">n - 1</span> kali, sehingga <span class="hl">T(n) = n - 1 ∈ O(n)</span>.
         </li>
         <li>
-          <strong>Rekursif:</strong> relasi rekurensi <span class="hl-recur">T(n) = T(n-1) + 1</span> dengan basis <span class="hl-recur">T(1) = 1</span>, sehingga <span class="hl-recur">O(n)</span> pemanggilan fungsi.
+          <strong>Rekursif:</strong> relasi rekurensi <span class="hl-recur">T(n) = T(n-1) + 1</span> dengan basis <span class="hl-recur">T(1) = 0</span> (di base case tidak ada perkalian). Substitusi <span class="hl-recur">T(n) = T(n-k) + k</span>, untuk <span class="hl-recur">k = n - 1</span> diperoleh <span class="hl-recur">T(n) = T(1) + (n - 1) = n - 1 ∈ O(n)</span>.
         </li>
         <li>
-          <strong>Hasil Benchmark:</strong> jumlah perkalian tumbuh <code>O(n)</code>, tetapi waktu nyata tumbuh mendekati kuadratik karena ukuran bilangan (big.Int) terus membesar, sehingga kurva pada grafik akan melengkung dan bukan garis lurus. Rekursif cenderung lebih lambat karena overhead pemanggilan fungsi dan alokasi stack frame.
+          <strong>Hasil Benchmark:</strong> waktu nyata tumbuh mendekati <code>O(n² log n)</code> karena angka big.Int makin panjang. Rekursif lebih lambat terutama karena jauh lebih banyak mengalokasikan memori dan menyimpan tumpukan rekursi.
         </li>
       </ul>
       <div class="comp-note">
-        Catatan: setiap perkalian big.Int tidak berbiaya konstan karena ukuran digit bertambah terus. Kompleksitas bit secara kasar mendekati O(n² log n) untuk perkalian sekolah, sehingga kurva waktu pada grafik melengkung dan bukan garis lurus.
+        Catatan: biaya perkalian big.Int bertambah seiring panjang digit, sehingga kurva waktu melengkung mendekati O(n² log n).
       </div>
     </div>
 
@@ -614,14 +611,14 @@ footer { padding: 28px 5vw; display: flex; justify-content: space-between; flex-
           <strong>Iteratif:</strong> hanya menggunakan variabel loop dan penampung hasil, sehingga ruang tambahan di luar bilangan hasil adalah <span class="hl">O(1)</span>.
         </li>
         <li>
-          <strong>Rekursif:</strong> setiap pemanggilan menyimpan frame di call stack hingga kedalaman <code>n</code>, sehingga kompleksitas ruang stack adalah <span class="hl-recur">O(n)</span>.
+          <strong>Rekursif:</strong> tumpukan rekursi sedalam <code>n</code>, sehingga ruang tambahan adalah <span class="hl-recur">O(n)</span>.
         </li>
         <li>
           <strong>Penyimpanan Hasil:</strong> nilai <code>n!</code> membutuhkan sekitar <code>n log n</code> bit (pada <code>n = 17.000</code> sekitar 64.000 digit), dan ini berlaku untuk kedua metode.
         </li>
       </ul>
       <div class="comp-note">
-        Karena Rekursif membutuhkan stack <code>O(n)</code>, untuk <code>n</code> sangat besar metode Iteratif lebih aman dari risiko stack overflow dan lebih hemat memori.
+        Karena Rekursif membutuhkan tumpukan <code>O(n)</code>, untuk <code>n</code> sangat besar metode Iteratif lebih aman dari risiko stack overflow dan lebih hemat memori.
       </div>
     </div>
   </div>
